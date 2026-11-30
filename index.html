@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Interactive CV of Dmitry Tolmachev, Research Fellow at Aalto University: molecular simulation of soft and biological materials.">
 <title>Dmitry Tolmachev</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@1,600&family=Caveat:wght@600&family=Bebas+Neue&family=Lora:ital@0;1&family=Orbitron:wght@500&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* Layout: one full-screen "molecule" — circles are atoms, links are bonds. Root atom at centre, six branch atoms around it.
    Clicking an atom grows it and releases its children; clicking a leaf grows a card out of the circle. Pan and zoom freely. */
@@ -157,6 +157,20 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .geo text{font:500 9px var(--mono);fill:var(--muted)}
 @media (prefers-reduced-motion:reduce){.scrim,.cap{transition:none}}
 .cap[hidden]{display:none}
+.cb{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(520px,calc(100% - 32px));box-sizing:border-box;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px;font-size:13px;line-height:1.45}
+figcaption .cr{display:block;margin-top:3px;font-size:11px;opacity:.85}
+.cb p{margin:0 0 10px}
+.cb .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cb button,.pv button{font:500 12px var(--mono);border-radius:999px;padding:6px 12px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.cb button.yes{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.cb a,.pv a,.note a{color:var(--accent)}
+.links button.pvl{font:500 12px var(--mono);color:var(--fg);border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 10px;cursor:pointer}
+.links button.pvl:hover{border-color:var(--accent);color:var(--accent)}
+.pv{max-width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--fg);padding:20px;box-shadow:var(--shadow);font-size:14px;line-height:1.5}
+.pv::backdrop{background:var(--scrim)}
+.pv h2{margin:0 0 10px;font-size:18px}
+.pv ul{padding-left:18px;margin:8px 0}
+.pv .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 </style>
 
 <header>
@@ -171,6 +185,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     <a href="https://orcid.org/0000-0002-9699-100X" target="_blank" rel="noopener">ORCID</a>
     <a href="https://www.linkedin.com/in/dmitry-tolmachev-158806254/" target="_blank" rel="noopener">LinkedIn</a>
     <a href="mailto:tolmach.dm@gmail.com" title="tolmach.dm@gmail.com">Email</a>
+    <button class="pvl" type="button" data-pv>Privacy</button>
   </nav>
   <div class="srch" role="search">
     <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
@@ -188,6 +203,23 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   <button class="tb" id="resetBtn" type="button">Reset view</button>
 </div>
 
+<div class="cb" id="cbar" role="region" aria-label="Privacy choice" hidden>
+  <p>Searches on this page are logged without names to improve this CV. May I also keep a random ID in your browser, so I can see which searches came from the same visitor?</p>
+  <div class="row"><button class="yes" type="button" data-c="yes">Yes, that's fine</button><button type="button" data-c="no">No, keep it anonymous</button><a href="#" data-pv>Privacy note</a></div>
+</div>
+<dialog class="pv" id="pv" aria-labelledby="pvh">
+  <h2 id="pvh">Privacy note</h2>
+  <p>This site is run by me, Dmitry Tolmachev. It sets no cookies and uses no analytics.</p>
+  <ul>
+    <li><b>Search terms.</b> What you type in the search box, and which card you open from it, is sent to a Google Form in my Google account. I use it only to see what people look for and to improve this CV. I delete entries after 12 months.</li>
+    <li><b>Visitor ID, only if you agree.</b> If you choose "Yes", a random ID (like v-k3a9q2) is kept in your browser's local storage and added to your searches. It contains nothing about you. If you choose "No", nothing is stored and searches are logged without it.</li>
+    <li><b>Your choice</b> is remembered in your browser so this question is not asked again.</li>
+    <li><b>Other services.</b> The page is hosted on GitHub Pages and loads one script library (d3) from cdnjs (Cloudflare). They see your IP address, as with any web request. Fonts are served from this site itself.</li>
+  </ul>
+  <p>Please don't type personal information into the search box. Questions or deletion requests: <a href="mailto:tolmach.dm@gmail.com">tolmach.dm@gmail.com</a>.</p>
+  <p>Your current choice: <b id="pvState">not set</b></p>
+  <div class="row"><button type="button" data-c="yes">Allow visitor ID</button><button type="button" data-c="no">Keep it anonymous</button><button type="button" id="pvClose">Close</button></div>
+</dialog>
 <div class="scrim" id="scrim"></div>
 <div class="stage" id="stage" hidden><article class="card" id="card" role="dialog" aria-modal="true"><button class="close" id="closeBtn" type="button" aria-label="Close">×</button><div class="inner" id="cardBody"></div></article></div>
 
@@ -267,6 +299,8 @@ const IC = {
 /* ---------- content ---------- */
 const N = (o) => o; // node literal helper
 
+/* credit lines for figures reused from my articles (publisher author-reuse terms / CC BY) */
+const GA_CREDIT = {"0": "Figure 4 of the bioRxiv preprint (2026), © the authors.", "1": "Reprinted from Curr. Opin. Colloid Interface Sci. (2026), published by Elsevier.", "2": "Reprinted from Int. J. Biol. Macromol. (2025), published by Elsevier.", "3": "Reprinted from Macromolecules (2025), published by the American Chemical Society.", "4": "© The Author(s) 2024. From Cellulose (2025), Springer Nature, open access under CC BY 4.0; resized.", "5": "Reproduced from ChemPhysChem (2024), published by Wiley-VCH GmbH.", "6": "© The Author(s) 2024. From Cellulose (2024), Springer Nature, open access under CC BY 4.0; resized.", "7": "Reproduced from Small (2024), published by Wiley-VCH GmbH.", "8": "Reprinted from Biomacromolecules (2023), published by the American Chemical Society.", "9": "Reprinted from J. Mol. Liq. (2023), © 2022 Elsevier B.V., with permission from Elsevier.", "10": "© 2022 by the authors. Licensee MDPI, Basel. CC BY 4.0; resized.", "11": "© 2022 by the authors. Licensee MDPI, Basel. CC BY 4.0; resized.", "13": "© 2021 by the authors. Licensee MDPI, Basel. CC BY 4.0; resized.", "14": "© 2020 by the authors. Licensee MDPI, Basel. CC BY 4.0; resized.", "15": "Reprinted by permission from Springer Nature: Cellulose (2020), © Springer Nature B.V. 2020.", "16": "Reprinted with permission from J. Chem. Theory Comput. (2020). Copyright American Chemical Society.", "17": "Reproduced from Phys. Chem. Chem. Phys. (2019) with permission from the PCCP Owner Societies.", "18": "Reprinted with permission from Langmuir (2017). Copyright 2017 American Chemical Society.", "19": "Reproduced from Soft Matter (2017) with permission from the Royal Society of Chemistry.", "20": "Reproduced from Soft Matter (2017) with permission from the Royal Society of Chemistry.", "21": "Reproduced from Polym. Int. (2016), © 2016 Society of Chemical Industry, published by John Wiley & Sons.", "23": "Figure from the related Polym. Int. (2016) paper, © 2016 Society of Chemical Industry, published by John Wiley & Sons.", "22": "Reprinted with permission from Langmuir (2016). Copyright American Chemical Society.", "26": "Reprinted with permission from Langmuir (2012). Copyright 2012 American Chemical Society."};
 function paperCard(p){
   const f = PUB.fields.find(x => x.id === p.field);
   const link = p.doi ? `<a href="https://doi.org/${esc(p.doi)}" target="_blank" rel="noopener">${esc(p.venue)} ${p.year}</a>` : esc(p.venue);
@@ -276,7 +310,7 @@ function paperCard(p){
   ${p.role ? `<p class="muted"><b>My role:</b> ${esc(p.role)}</p>` : ""}
   ${p.note ? `<p class="muted">${esc(p.note)}</p>` : ""}
   <p class="muted">${esc(p.title)}. ${link}</p>
-  ${p.ga ? `<figure><img src="ga/${esc(p.ga)}.jpg" alt="Graphical abstract of the paper" loading="lazy"><figcaption>${esc(p.ga_kind || "Graphical abstract")}</figcaption></figure>` : ""}`;
+  ${p.ga ? `<figure><img src="ga/${esc(p.ga)}.jpg" alt="Graphical abstract of the paper" loading="lazy"><figcaption>${esc(p.ga_kind || "Graphical abstract")}${GA_CREDIT[p.n] ? `<span class="cr">${esc(GA_CREDIT[p.n])}</span>` : ""}</figcaption></figure>` : ""}`;
 }
 
 PUB.fields.forEach(f => { if (f.id === "methods") { f.summary = "Reviews on combining simulations with experiments and on modelling surfactants in oils."; f.period = f.period.replace("2009", String(Math.min(...PUB.papers.filter(p => p.field === "methods" && p.n !== 28).map(p => p.year)))); } });
@@ -394,13 +428,13 @@ const phd = ["Zhenan Kou (2022–2025, completed)","Kourosh Hasheminejad (2024�
 const management = { id:"b-man", label:"Management & leadership", col:"--b-man", icon:IC.man, kind:"branch",
   cap:`I built a lab, managed about ${eur(totalEur)} in grants, advise 6 PhD students and have organized more than ten scientific events.`,
   children:[
-    { id:"m-lab", label:"Built a new lab", col:"--b-man", kind:"leaf", glyph:"LAB", r:24, photo:{src:"ph/imc-logo.png"},
+    { id:"m-lab", label:"Built a new lab", col:"--b-man", kind:"leaf", glyph:"IMC", r:24,
       card:() => `<div class="meta"><span class="tag acc">Management</span><span>2017–2021 · IMC RAS, St Petersburg</span></div><h2>Built a laboratory from an empty room</h2>
       <p class="lead">As Grant Manager of a ~€2M Megagrant, I turned the plan for a cellulose-materials laboratory into a working lab by the project deadline.</p>
       <ul><li>I ran the renovation and bought all the equipment, tools and furniture</li><li>I wrote the progress and final reports and was the contact with the Ministry of Education and Science</li><li>I organized the required co-financing and the project conferences</li><li>At the same time I did my own research on cellulose bone scaffolds</li></ul>
       <div class="gal lab3"><figure><img src="ph/lab-build-1.jpg" alt="Empty hall before the lab was built" loading="lazy"><figcaption>Before: the empty hall</figcaption></figure><figure><img src="ph/lab-build-2.jpg" alt="The hall during an art and science installation" loading="lazy"><figcaption>The same space in use</figcaption></figure><figure class="wide"><img src="ph/lab-build-3.jpg" alt="Finished lab room with balance, centrifuge and fridge" loading="lazy"><figcaption>After: one of the finished lab rooms</figcaption></figure></div>
       <p class="muted">The laboratory still runs today, now led by Prof. Andrey Gurtovenko.</p>${chips([17,18,22])}` },
-    { id:"m-deputy", label:"Second in command", col:"--b-man", kind:"leaf", glyph:"#2", r:24, photo: PHOTOS["grp"] || {src:"ph/aalto-logo.png"},
+    { id:"m-deputy", label:"Second in command", col:"--b-man", kind:"leaf", glyph:"Aalto", r:24, photo: PHOTOS["grp"],
       card:() => `<div class="meta"><span class="tag acc">Management</span><span>2022–now · Aalto University</span></div><h2>Second in command, Soft Materials Modelling group</h2>
       <p class="lead">I am deputy to Prof. Maria Sammalkorpi in a group of about 10 researchers at Aalto, inside the LIBER Centre of Excellence.</p>
       <div class="stats"><div><b>~10</b><span>people in the group</span></div><div><b>~7</b><span>students I instruct</span></div><div><b>4+</b><span>projects I am part of, over half of the group's</span></div></div>
@@ -817,12 +851,24 @@ let tm;addEventListener("resize",()=>{clearTimeout(tm);tm=setTimeout(lay,200)});
   /* search log: anonymous words only (Google Form adds the time). Fill LOG_FORM with the form's formResponse URL and entry field */
   const LOG_FORM = { url: "https://docs.google.com/forms/d/e/1FAIpQLSeCDhcj4TRlDrww6NgcRrkwUKGhjeuVG53zVM4mL-scs2YueA/formResponse", field: "entry.137813152" };
   let lastLogged = "", logT = 0;
-  const visitor = (() => { let v = ""; try { v = localStorage.getItem("cvVisitor") || ""; } catch (e) {}
-    if (!/^v-[a-z0-9]{6}$/.test(v)) { v = "v-" + Math.random().toString(36).slice(2, 8).padEnd(6, "0"); try { localStorage.setItem("cvVisitor", v); } catch (e) {} } return v; })();
+  /* consent: "yes" = keep a random visitor ID in localStorage and add it to logged searches; "no" or no answer = log the words only, store nothing */
+  const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
+  let consent = ls.get("cvConsent");
+  const visitorId = () => { if (consent !== "yes") return "anon"; let v = ls.get("cvVisitor") || "";
+    if (!/^v-[a-z0-9]{6}$/.test(v)) { v = "v-" + Math.random().toString(36).slice(2, 8).padEnd(6, "0"); ls.set("cvVisitor", v); } return v; };
+  if (consent !== "yes") ls.del("cvVisitor");
+  const cbar = document.getElementById("cbar"), pv = document.getElementById("pv"), pvState = document.getElementById("pvState");
+  const showState = () => { pvState.textContent = consent === "yes" ? "visitor ID allowed" : consent === "no" ? "anonymous" : "not set (anonymous)"; };
+  const setConsent = c => { consent = c; ls.set("cvConsent", c); if (c !== "yes") ls.del("cvVisitor"); cbar.hidden = true; showState(); };
+  document.querySelectorAll("[data-c]").forEach(b => b.addEventListener("click", () => { setConsent(b.dataset.c); if (pv.open) pv.close(); }));
+  const openPv = e => { if (e) e.preventDefault(); showState(); if (pv.showModal) pv.showModal(); else pv.setAttribute("open", ""); };
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-pv]"); if (a) openPv(e); });
+  document.getElementById("pvClose").addEventListener("click", () => pv.close ? pv.close() : pv.removeAttribute("open"));
+  if (consent !== "yes" && consent !== "no") cbar.hidden = false;
   function logSearch(raw, opened){
     const term = raw.trim().replace(/\s+/g, " ").slice(0, 80); if (term.length < 2) return;
     const key = term.toLowerCase() + "|" + (opened || ""); if (key === lastLogged) return; lastLogged = key;
-    if (LOG_FORM.url && LOG_FORM.field) { try { const fd = new FormData(); fd.append(LOG_FORM.field, `[${visitor}] ` + (opened ? `${term} -> ${opened}` : term)); fetch(LOG_FORM.url, { method:"POST", mode:"no-cors", body:fd }).catch(() => {}); } catch (e) {} }
+    if (LOG_FORM.url && LOG_FORM.field) { try { const fd = new FormData(); fd.append(LOG_FORM.field, `[${visitorId()}] ` + (opened ? `${term} -> ${opened}` : term)); fetch(LOG_FORM.url, { method:"POST", mode:"no-cors", body:fd }).catch(() => {}); } catch (e) {} }
   }
   let hits = [], sel = 0;
   function run(){
@@ -835,7 +881,7 @@ let tm;addEventListener("resize",()=>{clearTimeout(tm);tm=setTimeout(lay,200)});
         const snip = at > -1 ? (at > 40 ? "…" : "") + e.text.slice(Math.max(0, at - 40), at + 80) + "…" : (e.n.cap || "").slice(0, 110);
         return `<li role="option" data-i="${i}" aria-selected="${i === 0}"><span class="k">${esc(e.path)}</span><b>${hl(e.label, words)}</b>${snip ? `<span class="s">${hl(snip, words)}</span>` : ""}</li>`; }).join("")
       : `<li class="none">Nothing found for “${esc(raw)}”</li>`;
-    box.insertAdjacentHTML("beforeend", `<li class="none note">Searches are saved anonymously to improve this CV.</li>`);
+    box.insertAdjacentHTML("beforeend", `<li class="none note">Search terms are logged without names to improve this CV. <a href="#" data-pv>Privacy</a></li>`);
     box.hidden = false;
   }
   function pick(i){ const h = hits[i]; if (!h) return; clearTimeout(logT); logSearch(q.value, h.e.label); box.hidden = true; q.blur(); goTo(h.e.n.id); }
